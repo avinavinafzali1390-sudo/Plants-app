@@ -1,0 +1,277 @@
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        scaffoldBackgroundColor: const Color(0xFFF4FBF6),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFFA8D5BA),
+        ),
+      ),
+      home: PlantDetailPage(
+        plant: Plant(
+          name: "سانسوریا",
+          category: "آپارتمانی",
+          light: "نور متوسط",
+          water: "هفته‌ای یکبار",
+          soil: "خاک سبک",
+          fertilizer: "ماهانه یکبار",
+        ),
+      ),
+    );
+  }
+}
+
+class Plant {
+  final String name;
+  final String category;
+  final String light;
+  final String water;
+  final String soil;
+  final String fertilizer;
+
+  Plant({
+    required this.name,
+    required this.category,
+    required this.light,
+    required this.water,
+    required this.soil,
+    required this.fertilizer,
+  });
+}
+
+class PlantDetailPage extends StatelessWidget {
+  final Plant plant;
+
+  const PlantDetailPage({super.key, required this.plant});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Container(
+          margin: const EdgeInsets.only(top: 60),
+          decoration: BoxDecoration(
+            color: const Color(0xFFE8F6EE),
+            borderRadius: BorderRadius.circular(28),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.green.withOpacity(0.08),
+                blurRadius: 20,
+                offset: const Offset(0, 10),
+              )
+            ],
+          ),
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Text(
+                  plant.name,
+                  style: const TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF2F4F4F),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
+
+              infoRow("دسته‌بندی", plant.category),
+              infoRow("نور", plant.light),
+              infoRow("آب", plant.water),
+              infoRow("خاک", plant.soil),
+              infoRow("کود", plant.fertilizer),
+
+              const Spacer(),
+
+              Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(25),
+                  gradient: const LinearGradient(
+                    colors: [
+                      Color(0xFFA8D5BA),
+                      Color(0xFF8FC9A3),
+                    ],
+                  ),
+                ),
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.transparent,
+                    shadowColor: Colors.transparent,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                  ),
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) =>
+                            DailyChecklistPage(plant: plant),
+                      ),
+                    );
+                  },
+                  child: const Text(
+                    "چک‌لیست روزانه 🌱",
+                    style: TextStyle(
+                      color: Color(0xFF2F4F4F),
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget infoRow(String title, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: [
+          Container(
+            width: 8,
+            height: 8,
+            decoration: const BoxDecoration(
+              color: Color(0xFFA8D5BA),
+              shape: BoxShape.circle,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Text(
+            "$title: ",
+            style: const TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 16,
+              color: Color(0xFF2F4F4F),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: const TextStyle(fontSize: 15),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class Task {
+  final String description;
+  bool completed;
+
+  Task({required this.description, this.completed = false});
+}
+
+class DailyChecklistPage extends StatefulWidget {
+  final Plant plant;
+
+  const DailyChecklistPage({super.key, required this.plant});
+
+  @override
+  State<DailyChecklistPage> createState() => _DailyChecklistPageState();
+}
+
+class _DailyChecklistPageState extends State<DailyChecklistPage> {
+  List<Task> tasks = [
+    Task(description: 'آبیاری گیاه'),
+    Task(description: 'کود دهی گیاه'),
+    Task(description: 'هرس گیاه'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.only(top: 60, bottom: 20),
+            width: double.infinity,
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  Color(0xFFA8D5BA),
+                  Color(0xFFE8F6EE),
+                ],
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+              ),
+            ),
+            child: Text(
+              "چک‌لیست ${widget.plant.name} 🌿",
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF2F4F4F),
+              ),
+            ),
+          ),
+          Expanded(
+            child: ListView.builder(
+              padding: const EdgeInsets.all(16),
+              itemCount: tasks.length,
+              itemBuilder: (context, index) {
+                final task = tasks[index];
+                return AnimatedContainer(
+                  duration: const Duration(milliseconds: 300),
+                  margin: const EdgeInsets.only(bottom: 12),
+                  decoration: BoxDecoration(
+                    color: task.completed
+                        ? const Color(0xFFD4EDDA)
+                        : Colors.white,
+                    borderRadius: BorderRadius.circular(20),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.green.withOpacity(0.05),
+                        blurRadius: 15,
+                        offset: const Offset(0, 8),
+                      )
+                    ],
+                  ),
+                  child: CheckboxListTile(
+                    title: Text(
+                      task.description,
+                      style: TextStyle(
+                        fontSize: 16,
+                        decoration: task.completed
+                            ? TextDecoration.lineThrough
+                            : null,
+                      ),
+                    ),
+                    value: task.completed,
+                    activeColor: const Color(0xFF5C8D76),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    onChanged: (value) {
+                      setState(() {
+                        task.completed = value ?? false;
+                      });
+                    },
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
